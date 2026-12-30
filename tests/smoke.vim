@@ -10,7 +10,8 @@ try
   set clipboard=
   call setline(1,'abcd')
   call cursor(1,2)
-  call feedkeys("i\<F12>nextjj",'xt')
+  call assert_equal('',maparg('<F12>','i'))
+  call feedkeys("i\<C-j>nextjj",'xt')
   call assert_equal(['abcd','next'],getline(1,'$'))
   call feedkeys("0i    \<S-Tab>jj",'xt')
   call assert_equal('  next',getline(2))
@@ -20,6 +21,9 @@ try
   call assert_equal(['aあ','いbcd','  next'],getline(1,'$'))
   call assert_equal('keep',getreg('z'))
   call assert_equal('V',getregtype('"'))
+  call setreg('"',['一jj','  二()'],'V')
+  call feedkeys("gg0a\<C-v>X\<Esc>",'xt')
+  call assert_equal(['a一jj','  二()Xあ','いbcd','  next'],getline(1,'$'))
   silent %delete _
   call feedkeys("i(abc)jj",'xt')
   call assert_equal('(abc)',getline(1))

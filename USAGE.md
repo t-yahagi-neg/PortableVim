@@ -1,4 +1,4 @@
-# PortableVim 1.1.0
+# PortableVim 1.2.0
 
 通常のVim専用。必要なのはこのページ末尾の設定本文だけ。外部プラグイン、Git、ネット接続、管理者権限、専用フォントは不要。Vim 8以降の通常ビルド（+eval、+autocmd、+vertsplit、+quickfix、+syntax、+multi_byte、標準runtime）を想定。検証機はmacOSの /usr/bin/vim 9.1.1752。以下はmacOS・Unix系の例。
 
@@ -44,10 +44,11 @@ Space は押して離してから次のキーを打つ。検索基点は :pwd �
 
 |入力|動作|
 |---|---|
-|Space p / w / q|カーソル直後へ文字単位で貼付・保存・終了（行コピー時の末尾改行を除き、内部改行は保持）|
+|Space p / w / q|システムクリップボードからカーソル直後へ文字単位で貼付・保存・終了（行コピー時の末尾改行を除き、内部改行は保持）|
+|挿入中 Ctrl-V|システムクリップボードから入力位置へ貼付。特殊文字の直接入力はCtrl-Q（端末によっては制限あり）|
 |Space sv / sh|縦・横分割|
 |jj、Ctrl-J、Ctrl-K|挿入モード終了、下・上に行追加。Ctrl-Kは挿入時だけに変更|
-|挿入中 F12 / Shift-Tab|現在行を分割せず下に新規行を作って入力 / インデントを1段戻す|
+|挿入中 Ctrl-J / Shift-Tab|現在行を分割せず下に新規行を作って入力 / インデントを1段戻す|
 |ss、;;、Esc 2回|最初の非空白・行末・検索強調解除|
 |Space /|現在行または選択行のコメント切替。通常のgcc、選択時gcも可|
 |Ctrl-T、Ctrl-N、Space e|左ツリー切替（初期幅28列）、現在ファイルを親フォルダ内で選択。タグ戻りは :pop|
@@ -69,50 +70,6 @@ Space は押して離してから次のキーを打つ。検索基点は :pwd �
 - 括弧・引用符は簡易補完。貼り付けが崩れる端末は :set paste と :set nopaste を使用。コメントはファイル種別のcommentstringを使い、種別なしは #。言語構文の解析なし。クリップボードはVimのビルドとOSに依存。
 - ユーザーのプラグイン読込を停止し標準runtimeに限定。外部同梱物は配色由来のMIT表示のみ。通常起動ではVimのスワップファイル作成やautowriteによる編集中の保存があり得る。
 
-## macOSでの⌘＋Return
-
-挿入中のCtrl-O → o、Ctrl-J、F12は同じ動作。通常のReturnはカーソル位置で改行する。iTerm2の確認済み設定は⌘＋Returnで「Send Escape Sequence」に [24~ を指定する方式。ESCを含む5バイトがF12になる。この設定がある端末では追加操作不要。
-
-標準ターミナルでは⌘＋Returnは「行をマークして改行を送信」。通常の改行と区別できず、メニューのキー解除だけではF12にならない。追加ソフトなしの仕事用環境ではCtrl-JまたはF12を使う。F12が音量キーになる場合はfnも押す。
-
-### 任意設定（Karabiner-Elementsが既にあるMacのみ）
-
-有効にすると標準ターミナル内の全セッション（シェルやNeovimも含む）で⌘＋ReturnがF12になる。iTerm2は対象外。既存設定を変えたくない場合はこの節を飛ばす。未使用のファイル名で準備する。
-
-~~~sh
-mkdir -p "$HOME/.config/karabiner/assets/complex_modifications"
-touch "$HOME/.config/karabiner/assets/complex_modifications/portablevim-terminal.json"
-~~~
-
-以下のJSONのみを上記ファイルへ貼り付けて保存。Karabiner-Elements → Complex Modifications → Add predefined rule から「Terminal only: Command + Return to F12」を有効化する。戻す場合は同ルールのみ無効化または削除する。
-
-~~~json
-{
-  "title": "PortableVim - macOS Terminal",
-  "rules": [
-    {
-      "description": "Terminal only: Command + Return to F12",
-      "manipulators": [
-        {
-          "type": "basic",
-          "from": {
-            "key_code": "return_or_enter",
-            "modifiers": { "mandatory": ["command"] }
-          },
-          "to": [{ "key_code": "f12" }],
-          "conditions": [
-            {
-              "type": "frontmost_application_if",
-              "bundle_identifiers": ["^com\\.apple\\.Terminal$"]
-            }
-          ]
-        }
-      ]
-    }
-  ]
-}
-~~~
-
-確認は挿入中に abcd の b と c の間で⌘＋Returnを押す。abcdがそのまま残り下に空行ができれば成功。ab と cd に分かれた場合は通常のReturnが届いている。
+貼付は + レジスタを使用。クリップボード非対応または :set clipboard= で連携を無効にした場合はVimの無名レジスタを使う。下に行を追加する操作は挿入中のCtrl-JまたはCtrl-O → o。
 
 ## コピペ用全文

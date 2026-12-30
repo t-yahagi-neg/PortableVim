@@ -70,8 +70,12 @@ inoremap <expr> <BS> <SID>Inside() ? "\<BS>\<Del>" : "\<BS>"
 inoremap <expr> <CR> <SID>Inside() && getline('.')[col('.')-2] =~# '[([{]' ? "\<CR>\<C-o>O" : "\<CR>"
 
 " Paste linewise yanks as characterwise text, preserving internal newlines.
+function! s:ClipboardLines() abort
+  let reg = has('clipboard') && !empty(&clipboard) ? '+' : '"'
+  return getreg(reg,1,1)
+endfunction
 function! s:PutText() abort
-  let lines = getreg('"',1,1)
+  let lines = s:ClipboardLines()
   if empty(lines)
     return
   endif
@@ -85,3 +89,4 @@ function! s:PutText() abort
   endtry
 endfunction
 nnoremap <silent> <leader>p :<C-U>call <SID>PutText()<CR>
+inoremap <silent> <C-v> <C-r><C-o>=join(<SID>ClipboardLines(),"\n")<CR>

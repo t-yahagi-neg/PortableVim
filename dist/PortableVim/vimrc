@@ -1,4 +1,4 @@
-" PortableVim 1.1.0
+" PortableVim 1.2.0
 if has('nvim') || v:version < 800 || !has('eval')
   finish
 endif
@@ -82,7 +82,6 @@ noremap ss ^
 noremap ;; $
 inoremap jj <Esc>
 inoremap <C-j> <C-o>o
-inoremap <F12> <C-o>o
 inoremap <S-Tab> <C-d>
 inoremap <C-k> <C-o>O
 noreabbrev _sh #!/bin/zsh
@@ -158,8 +157,12 @@ inoremap <expr> <BS> <SID>Inside() ? "\<BS>\<Del>" : "\<BS>"
 inoremap <expr> <CR> <SID>Inside() && getline('.')[col('.')-2] =~# '[([{]' ? "\<CR>\<C-o>O" : "\<CR>"
 
 " Paste linewise yanks as characterwise text, preserving internal newlines.
+function! s:ClipboardLines() abort
+  let reg = has('clipboard') && !empty(&clipboard) ? '+' : '"'
+  return getreg(reg,1,1)
+endfunction
 function! s:PutText() abort
-  let lines = getreg('"',1,1)
+  let lines = s:ClipboardLines()
   if empty(lines)
     return
   endif
@@ -173,6 +176,7 @@ function! s:PutText() abort
   endtry
 endfunction
 nnoremap <silent> <leader>p :<C-U>call <SID>PutText()<CR>
+inoremap <silent> <C-v> <C-r><C-o>=join(<SID>ClipboardLines(),"\n")<CR>
 function! s:Children(dir) abort
   if exists('*readdir')
     let names = readdir(a:dir)

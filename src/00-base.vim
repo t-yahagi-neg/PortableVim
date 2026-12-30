@@ -1,4 +1,4 @@
-" PortableVim 1.1.0
+" PortableVim 1.2.0
 if has('nvim') || v:version < 800 || !has('eval')
   finish
 endif
@@ -82,7 +82,6 @@ noremap ss ^
 noremap ;; $
 inoremap jj <Esc>
 inoremap <C-j> <C-o>o
-inoremap <F12> <C-o>o
 inoremap <S-Tab> <C-d>
 inoremap <C-k> <C-o>O
 noreabbrev _sh #!/bin/zsh
