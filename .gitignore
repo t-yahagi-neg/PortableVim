@@ -1,0 +1,8 @@
+.DS_Store
+/AGENTS.md
+favorites
+history
+*.swp
+*.swo
+*~
+errors.log
